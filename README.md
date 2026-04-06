@@ -102,9 +102,46 @@ Test the Knowledge Vault (Unstructured Data):
 
 Test the Executive Briefing (Cross-Domain Retrieval):
 
-*"Give me my morning briefing."
+* "Give me my morning briefing."
 
 Test the Smart Constraints:
 
 * "Book a strategy call tomorrow at 2 PM." (Then try to book another call at the exact same time).
 
+#### Note: Make  sure below apis are enabled on your cloud console
+  run.googleapis.com \
+  artifactregistry.googleapis.com \
+  cloudbuild.googleapis.com \
+  aiplatform.googleapis.com \
+  compute.googleapis.com
+``` Project environment setup
+PROJECT_ID=$(gcloud config get-value project)
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
+SA_NAME=lab2-cr-service
+```
+```bash
+cat <<EOF > .env
+PROJECT_ID=$PROJECT_ID
+PROJECT_NUMBER=$PROJECT_NUMBER
+SA_NAME=$SA_NAME
+SERVICE_ACCOUNT=${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com
+MODEL="gemini-2.5-flash"
+EOF
+```
+### Setup IAM permissions
+```bash
+source .env
+```
+Create a dedicated service account
+```bash
+gcloud iam service-accounts create ${SA_NAME} \
+    --display-name="Service Account for productivity  agent "
+```
+Give the user Vertex AI permissions
+```bash
+
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:$SERVICE_ACCOUNT" \
+  --role="roles/aiplatform.user"
+```
+#### This project does not requires Gemini API key as its  using the service account to  directly  connect to Vertex AI and using the gemini model from there. If you want to  use Gemini API key then you'd have to paas it exclusive in environment variables and agent model definition.
