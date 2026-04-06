@@ -1,0 +1,41 @@
+Create following databases using below commands
+
+CREATE TABLE IF NOT EXISTS calendar_events (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    start_time TIMESTAMP NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- The high-level objectives
+CREATE TABLE IF NOT EXISTS goals (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    target_date DATE,
+    status TEXT DEFAULT 'in_progress'
+);
+
+-- The recurring actions tied to goals
+CREATE TABLE IF NOT EXISTS habits (
+    id SERIAL PRIMARY KEY,
+    goal_id INTEGER REFERENCES goals(id) ON DELETE SET NULL,
+    title TEXT NOT NULL,
+    frequency TEXT DEFAULT 'daily'
+);
+
+-- The daily streak tracker (UNIQUE constraint prevents double-logging)
+CREATE TABLE IF NOT EXISTS habit_logs (
+    id SERIAL PRIMARY KEY,
+    habit_id INTEGER REFERENCES habits(id) ON DELETE CASCADE,
+    logged_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    UNIQUE(habit_id, logged_date)
+);
+
+CREATE TABLE IF NOT EXISTS knowledge_base (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    tags TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

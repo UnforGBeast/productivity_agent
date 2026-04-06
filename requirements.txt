@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+google-adk
+pydantic
+python-dotenv
+psycopg2-binary
+mcp
+fastmcp
